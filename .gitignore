@@ -1,0 +1,17 @@
+# Patient data / large medical imaging artifacts (never commit)
+nifti/
+*.nii.gz
+*.stl
+*.nrrd
+output/
+
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+
+# OS
+.DS_Store

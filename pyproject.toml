@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cardiac-calcium-stent-extraction"
+version = "0.1.0"
+description = "Extract cardiac calcium from CT segmentation masks while keeping the metallic stent mask separate."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "HongYongGi" }]
+dependencies = [
+    "numpy",
+    "nibabel",
+    "scipy",
+    "scikit-image<2.0",
+    "Pillow",
+]
+
+[project.scripts]
+ccse = "ccse.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"

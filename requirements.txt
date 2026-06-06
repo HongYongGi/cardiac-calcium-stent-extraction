@@ -1,0 +1,5 @@
+numpy
+nibabel
+scipy
+scikit-image<2.0
+Pillow
