@@ -112,6 +112,7 @@ nifti/output/
     calcium.nii.gz                          # calcium mask (binary, uint8)
     calcium.stl                             # calcium surface (from stl subcommand)
     stent_minus_calcium.nii.gz              # only if calcium ∩ stent overlap occurs
+    centerline.txt / centerline.vtk         # optional, from centerline subcommand
 ```
 
 The merge step writes a merged segmentation (labels 1–5) to its own output dir,
@@ -189,6 +190,21 @@ ccse viz-merge \
 Renders a 3-panel image: CT | original seg (labels 1–4) | merged seg (labels 1–5)
 at the slice with the most label-5 voxels.
 
+### `centerline` — aorta centerline *(optional)*
+
+```bash
+ccse centerline --labels ./nifti/labelsTr --output ./nifti/output [-v]
+```
+
+An **auxiliary** feature, separate from the calcium/stent flow. From a single
+segmentation it builds an Aorta(1) ∪ LV(2) ∪ stent-lumen(4) union (the stent
+cage is filled via its 3D convex hull), then traces an anchor-guided
+minimum-cost path (LV apex → stent centroid → aorta top) over a
+distance-transform cost map using `skimage.graph.MCP_Geometric`. Writes
+`output/<case>/centerline.txt` (RAS world, `x, y, z` per line) and
+`centerline.vtk` (ASCII polyline). No extra dependencies beyond
+scipy/scikit-image; no `post_cardiac`/SimpleITK coupling.
+
 Every batch loop shows a tqdm-style progress bar and prints a final
 success/fail summary.
 
@@ -223,7 +239,7 @@ Released under the **MIT License**.
   연결 요소는 제거합니다.
 - 라벨 규약: `1=대동맥, 2=좌심실, 3=관상동맥, 4=스텐트, 5=석회화`.
 - 설치: `pip install -e .`
-- 하위 명령: `extract`, `stl`, `merge`, `viz-calcium`, `viz-merge`.
+- 하위 명령: `extract`, `stl`, `merge`, `viz-calcium`, `viz-merge`, `centerline`(optional).
 - 환자 데이터는 포함되지 않으며, 테스트는 합성 NIfTI를 사용합니다.
 - 참고 문헌: <https://pubmed.ncbi.nlm.nih.gov/31962117/>
 - 라이선스: MIT.

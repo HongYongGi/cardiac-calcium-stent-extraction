@@ -39,6 +39,22 @@ class StlConfig:
 
 
 @dataclass
+class CenterlineConfig:
+    """(optional) Aorta∪LV∪stent-lumen centerline 추출 파라미터.
+
+    단일 segmentation(labelsTr)에서 aorta(1)/lv(2)/stent(4) 라벨만으로 동작한다.
+    stent는 cage 구조라 lumen voxel이 없으므로 convex hull로 내부를 채운 뒤,
+    EDT cost map 위에서 LV apex → stent centroid → aorta top anchor를
+    MCP(Dijkstra)로 잇는다 (anchor-guided minimum-cost path).
+    """
+    aorta_label: int = 1
+    lv_label: int = 2
+    stent_label: int = 4
+    close_iter: int = 4               # Aorta-LV 연결 강화용 binary closing
+    min_voxels: int = 200             # 작은 컴포넌트 제거 임계
+
+
+@dataclass
 class VizConfig:
     """PIL 오버레이 시각화 파라미터."""
     win_center: float = 300.0

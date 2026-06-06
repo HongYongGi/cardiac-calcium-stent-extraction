@@ -326,6 +326,51 @@ def cmd_viz_merge(args) -> int:
 
 
 # ============================================================
+# centerline (optional)
+# ============================================================
+def cmd_centerline(args) -> int:
+    from .centerline import (
+        CenterlineConfig, extract_centerline_from_seg,
+        write_centerline_txt, write_centerline_vtk,
+    )
+    labels_dir = Path(args.labels)
+    output_dir = Path(args.output)
+    cfg = CenterlineConfig()
+
+    targets = _seg_targets(labels_dir, args.cases)
+    total = len(targets)
+    print(f"centerline 추출(optional): {total}개 케이스")
+    print(f"  - 소스: {labels_dir} (labels aorta={cfg.aorta_label}/lv={cfg.lv_label}/stent={cfg.stent_label})")
+    print(f"  - 출력: {output_dir}/<case>/centerline.txt(.vtk)\n")
+
+    start = time.time()
+    ok_cnt, failed = 0, []
+    for i, seg_path in enumerate(targets, 1):
+        case = niftiio.strip_case_name(seg_path.name)
+        print_progress(i - 1, total, start, f"centerline {case}")
+
+        seg_nii = niftiio.load_nifti(seg_path)
+        seg = np.asarray(seg_nii.dataobj).astype(np.int16)
+        pts = extract_centerline_from_seg(seg, seg_nii.affine, cfg, verbose=args.verbose)
+
+        if len(pts) >= 2:
+            out_dir = output_dir / case
+            write_centerline_txt(pts, out_dir / "centerline.txt")
+            write_centerline_vtk(pts, out_dir / "centerline.vtk")
+            ok_cnt += 1
+            print(f"    - {case}: {len(pts)} points -> centerline.txt(.vtk)")
+        else:
+            failed.append(case)
+            print(f"    - {case}: SKIP (insufficient path: {len(pts)} points)")
+
+    print_progress(total, total, start, "done")
+    print(f"\n완료: {ok_cnt}/{total} centerline 생성")
+    if failed:
+        print(f"실패/스킵: {failed}")
+    return 0 if not failed else 1
+
+
+# ============================================================
 # argparse 구성
 # ============================================================
 def build_parser() -> argparse.ArgumentParser:
@@ -377,6 +422,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_vm.add_argument("--output", default=DEFAULT_OUTPUT, help="출력 디렉토리 (_viz 하위 생성)")
     p_vm.add_argument("cases", nargs="*", help="케이스명 (없으면 labels/*.nii.gz 전체)")
     p_vm.set_defaults(func=cmd_viz_merge)
+
+    # centerline (optional)
+    p_cl = sub.add_parser(
+        "centerline",
+        help="(optional) Aorta∪LV∪stent-lumen centerline → centerline.txt(.vtk)")
+    p_cl.add_argument("--labels", default=DEFAULT_LABELS, help="labelsTr 디렉토리")
+    p_cl.add_argument("--output", default=DEFAULT_OUTPUT, help="출력 디렉토리 (<case> 하위 생성)")
+    p_cl.add_argument("-v", "--verbose", action="store_true", help="anchor/path 디버그 로그")
+    p_cl.add_argument("cases", nargs="*", help="케이스명 (없으면 labels/*.nii.gz 전체)")
+    p_cl.set_defaults(func=cmd_centerline)
 
     return parser
 

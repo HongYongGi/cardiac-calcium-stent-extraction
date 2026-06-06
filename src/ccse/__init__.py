@@ -6,6 +6,7 @@
 
 __version__ = "0.1.0"
 
+from .centerline import extract_centerline, extract_centerline_from_seg
 from .extract import extract_calcium, extract_calcium_from_paths
 from .merge import merge_calcium_into_seg
 from .stl import calcium_mask_to_stl
@@ -16,4 +17,7 @@ __all__ = [
     "extract_calcium_from_paths",
     "merge_calcium_into_seg",
     "calcium_mask_to_stl",
+    # optional
+    "extract_centerline",
+    "extract_centerline_from_seg",
 ]
